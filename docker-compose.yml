@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  teams-realtime-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: teams-realtime-bot:latest
+    container_name: teams-realtime-bot
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      # HTTP signaling endpoint (host networking exposes this directly on host)
+      PORT: ${PORT:-443}
+      HTTP_HOST: ${HTTP_HOST:-0.0.0.0}
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+    network_mode: "host"
+    # For Teams media workloads, host network is recommended to avoid NAT/UDP issues.
+    # If host networking is not possible, map ports explicitly as below and remove network_mode.
+    # ports:
+    #   - "443:443/tcp"
+    #   - "50000-50050:50000-50050/udp"
